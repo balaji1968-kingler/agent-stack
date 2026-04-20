@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Your Personal Agent Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700&family=DM+Sans:wght@400;500&display=swap">
+<script src="jszip.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    color: #1a1a2e;
+  }
+
+  /* ============================
+     SPLIT LAYOUT
+  ============================ */
+  .split-layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* LEFT PANEL */
+  .left-panel {
+    width: 40%;
+    background: #0d4f47;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 2.5rem 2rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .left-brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 1.6rem;
+  }
+
+  .left-tagline-line1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: white;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .left-tagline-line2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.75);
+    display: block;
+    margin-bottom: 1.5rem;
+  }
+
+  .left-subtitle {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 1.6rem;
+  }
+
+  /* Delivery channel in left panel */
+  .left-channel-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid #0d9488;
+    color: white;
+    font-size: 13.5px;
+    font-weight: 500;
+    margin-bottom: 0.55rem;
+  }
+  .left-channel-badge svg { width: 15px; height: 15px; color: #0d9488; }
+  .left-channel-note {
+    font-size: 11.5px;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.5;
+    margin-bottom: 1.4rem;
+  }
+
+  .left-section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 0.85rem;
+  }
+
+  .before-start-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .before-start-list li {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    font-size: 13px;
+    line-height: 1.55;
+    color: rgba(255,255,255,0.82);
+  }
+
+  .left-substeps {
+    list-style: decimal;
+    padding-left: 1.1rem;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.6;
+  }
+  .left-substeps li { margin-bottom: 1px; }
+
+  .left-hint-link {
+    display: block;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: #2dd4bf;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    line-height: 1.5;
+  }
+  .left-hint-link:hover { color: #5eead4; }
+
+  .left-chatgpt-hint {
+    margin-top: 8px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.6;
+  }
+
+  .step-num {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 1px;
+  }
+
+  /* Setup summary (Step 2 left panel) */
+  .setup-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .setup-row {
+    display: flex;
+    font-size: 13px;
+    gap: 0.5rem;
+    line-height: 1.4;
+  }
+
+  .setup-label {
+    color: rgba(255,255,255,0.45);
+    min-width: 76px;
+  }
+
+  .setup-value {
+    color: rgba(255,255,255,0.88);
+    font-weight: 500;
+  }
+
+  /* Trust copy */
+  .left-trust {
+    margin-top: auto;
+    font-size: 12px;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.45);
+  }
+
+  .left-trust a {
+    color: rgba(255,255,255,0.6);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .left-trust a:hover { color: rgba(255,255,255,0.9); }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    width: 60%;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.25rem 0;
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+
+  /* Progress bars */
+  .progress-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 0.75rem;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    border-radius: 99px;
+    background: #e5e7eb;
+    transition: background 0.3s;
+  }
+  .progress-bar.active { background: #0d9488; }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9ca3af;
+    margin-bottom: 4px;
+  }
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+  .step-subtitle {
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 0.85rem;
+    line-height: 1.5;
+  }
+
+  /* Form elements */
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.25rem;
+  }
+  .field { margin-bottom: 0.5rem; }
+
+  input[type="text"], input[type="password"], select {
+    width: 100%;
+    padding: 0.45rem 0.75rem;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    color: #111827;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  input[type="text"]:focus, input[type="password"]:focus, select:focus {
+    border-color: #0d9488;
+    box-shadow: 0 0 0 3px rgba(13,148,136,0.12);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239ca3af' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  /* LLM section always-visible */
+  .llm-section {
+    margin-top: 0.5rem;
+    padding: 10px 12px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+  }
+  .llm-section-heading {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.45rem;
+  }
+  .llm-section .field { margin-bottom: 0.4rem; }
+
+  /* Collapsible helper */
+  .helper-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #6b7280;
+    user-select: none;
+    margin-top: 5px;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .helper-toggle:hover { color: #0d9488; }
+  .helper-toggle svg { transition: transform 0.2s; }
+  .helper-toggle.open svg { transform: rotate(90deg); }
+
+  .helper-body {
+    display: none;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    padding: 11px 14px;
+    margin-top: 7px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #374151;
+  }
+  .helper-body.open { display: block; }
+  .helper-body ol { padding-left: 18px; }
+  .helper-body ol li { margin-bottom: 3px; }
+  .helper-body a { color: #0d9488; }
+
+  /* Sticky footer for Next button */
+  .sticky-footer {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    padding: 0.85rem 0 1rem;
+    border-top: 0.5px solid #e5e7eb;
+    margin-top: 0.75rem;
+    z-index: 10;
+  }
+
+  /* ChatGPT info box */
+  .chatgpt-box {
+    background: #faf5ff;
+    border: 1px solid #e9d5ff;
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #4c1d95;
+    margin-top: 10px;
+  }
+
+  /* Hint text */
+  .hint {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .hint a { color: #0d9488; }
+
+  /* Module grid */
+  .module-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .module-tile {
+    position: relative;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 11px 11px 11px 11px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    user-select: none;
+    background: #fff;
+  }
+  .module-tile:hover { border-color: #0d9488; }
+  .module-tile.selected {
+    border-color: #0d9488;
+    background: #f0fdfa;
+  }
+  .module-tile.full-width { grid-column: 1 / -1; }
+
+  .tile-check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    border: 1.5px solid #d1d5db;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .module-tile.selected .tile-check {
+    background: #0d9488;
+    border-color: #0d9488;
+  }
+  .tile-check svg { display: none; }
+  .module-tile.selected .tile-check svg { display: block; }
+
+  .tile-emoji { font-size: 19px; margin-bottom: 5px; display: block; }
+  .tile-name { font-weight: 600; font-size: 12.5px; color: #111827; display: block; margin-bottom: 2px; }
+  .tile-desc { font-size: 11px; color: #6b7280; line-height: 1.4; }
+
+  .module-note {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    color: #78350f;
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: #0d9488;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-primary:hover { background: #0f766e; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; }
+
+  .btn-next {
+    width: 100%;
+    padding: 13px;
+    background: #0d9488;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-next:hover { background: #0f766e; }
+
+  .btn-back {
+    width: 100%;
+    padding: 11px;
+    background: #fff;
+    color: #374151;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    margin-top: 0.5rem;
+  }
+  .btn-back:hover { border-color: #9ca3af; }
+
+  /* Steps */
+  .step { display: none; }
+  .step.active { display: block; }
+
+  /* Disclaimer */
+  .disclaimer {
+    font-size: 11.5px;
+    color: #9ca3af;
+    text-align: center;
+    margin-top: 0.45rem;
+  }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid #f3f4f6;
+    margin: 0.65rem 0;
+  }
+
+  /* ============================
+     RESPONSIVE
+  ============================ */
+  @media (max-width: 768px) {
+    .split-layout { flex-direction: column; }
+    .left-panel {
+      width: 100%;
+      height: auto;
+      position: relative;
+      padding: 2rem 1.5rem;
+    }
+    .left-trust { margin-top: 1.5rem; }
+    .right-panel {
+      width: 100%;
+      padding: 1.5rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="split-layout">
+
+  <!-- ================================================================
+       LEFT PANEL
+  ================================================================ -->
+  <div class="left-panel">
+    <div class="left-brand">Personal Agent Stack</div>
+    <span class="left-tagline-line1">Your own AI agent.</span>
+    <span class="left-tagline-line2">Running on your server.</span>
+    <div class="left-subtitle">Fill this 2-step wizard and download a ready-to-deploy package. No coding needed.</div>
+
+    <!-- Step 1: Before you start -->
+    <div id="leftStep1Content">
+      <div class="left-section-title">Before you start</div>
+      <ul class="before-start-list">
+        <li>
+          <div class="step-num">1</div>
+          <div>
+            <span><strong style="color:rgba(255,255,255,0.92)">Telegram bot token</strong> — open @BotFather, send /newbot, copy the token. ~2 min.</span>
+            <ol class="left-substeps">
+              <li>Open Telegram, search @BotFather</li>
+              <li>Send /newbot</li>
+              <li>Choose a name and a username ending in bot</li>
+              <li>BotFather replies with your token — copy it here</li>
+            </ol>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div>
+            <span><strong style="color:rgba(255,255,255,0.92)">OpenRouter API key</strong> — sign in with your Google account at openrouter.ai in 30 seconds. Free, no credit card needed.</span>
+            <a class="left-hint-link" href="https://openrouter.ai/keys" target="_blank">Get a free key at openrouter.ai — sign in with Google, no credit card needed</a>
+            <div class="left-chatgpt-hint">Already paying for <strong>ChatGPT Plus or Pro</strong>? You can connect it after deployment — no API key needed. Once your agent stack is running, Ditto will walk you through the setup in under 2 minutes.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Step 2: Your setup summary + delivery channel -->
+    <div id="leftStep2Content" style="display:none;">
+      <div class="left-section-title">Your setup</div>
+      <div class="setup-summary">
+        <div class="setup-row"><span class="setup-label">Name</span><span class="setup-value" id="summaryName">—</span></div>
+        <div class="setup-row"><span class="setup-label">City</span><span class="setup-value" id="summaryCity">—</span></div>
+        <div class="setup-row"><span class="setup-label">Timezone</span><span class="setup-value" id="summaryTimezone">—</span></div>
+        <div class="setup-row"><span class="setup-label">Channel</span><span class="setup-value">Telegram</span></div>
+        <div class="setup-row"><span class="setup-label">Model</span><span class="setup-value" id="summaryModel">—</span></div>
+      </div>
+
+      <div class="left-section-title">Your delivery channel</div>
+      <div class="left-channel-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/></svg>
+        Telegram
+      </div>
+      <div class="left-channel-note">WhatsApp and other channels can be added post-deploy via Ditto.</div>
+    </div>
+
+    <!-- Trust copy (both steps) -->
+    <div class="left-trust">
+      🔒 Your keys never leave your browser.<br>
+      The ZIP is generated locally on your machine.<br><br>
+      <a href="https://github.com/balaji1968-kingler/agent-stack" target="_blank">View source on GitHub →</a>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       RIGHT PANEL
+  ================================================================ -->
+  <div class="right-panel">
+
+    <!-- Progress bars (shared) -->
+    <div class="progress-row">
+      <div class="progress-bar active" id="bar1"></div>
+      <div class="progress-bar" id="bar2"></div>
+    </div>
+
+    <!-- ================================================================
+         STEP 1
+    ================================================================ -->
+    <div class="step active" id="step1">
+      <p class="step-label">Step 1 of 2</p>
+      <h1 class="step-title">Tell us about you</h1>
+
+      <div class="field">
+        <label for="user_name">First name</label>
+        <input type="text" id="user_name" placeholder="e.g. Alex" autocomplete="given-name">
+      </div>
+
+      <div class="field">
+        <label for="user_city">Your city (for weather)</label>
+        <input type="text" id="user_city" placeholder="e.g. Chennai" autocomplete="address-level2">
+      </div>
+
+      <div class="field">
+        <label for="timezone">Timezone</label>
+        <select id="timezone"></select>
+      </div>
+
+      <div class="field">
+        <label for="telegram_token">Telegram bot token</label>
+        <input type="text" id="telegram_token" placeholder="123456789:AAFxxxxxxxx">
+      </div>
+
+      <!-- LLM provider — always visible -->
+      <div class="llm-section">
+        <div class="llm-section-heading">LLM provider</div>
+
+        <div class="field">
+          <label for="llm_provider">Provider</label>
+          <select id="llm_provider" onchange="onProviderChange()">
+            <option value="openrouter" selected>OpenRouter</option>
+            <option value="openai">OpenAI</option>
+            <option value="gemini">Gemini</option>
+          </select>
+        </div>
+
+        <div class="field" id="modelField">
+          <label for="model_select">Model</label>
+          <select id="model_select" onchange="onModelChange()">
+            <option value="free" selected>Trinity Large — Free</option>
+            <option value="paid">DeepSeek V3.2 — Paid</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="llm_api_key">API key</label>
+          <input type="text" id="llm_api_key" placeholder="sk-or-v1-...">
+        </div>
+      </div>
+
+      <!-- Sticky footer with Next button -->
+      <div class="sticky-footer">
+        <button class="btn-next" onclick="goStep2()" type="button">Next →</button>
+        <div class="disclaimer">Your data never leaves your browser</div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         STEP 2
+    ================================================================ -->
+    <div class="step" id="step2">
+      <p class="step-label">Step 2 of 2</p>
+      <h1 class="step-title">Your modules</h1>
+      <p class="step-subtitle">All modules are on by default. Deselect anything you don't need.</p>
+
+      <div class="module-grid" id="moduleGrid">
+        <div class="module-tile selected" data-module="Daily Briefing" onclick="toggleModule(this)">
+          <div class="tile-check">
+            <svg width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4l3 3 6-6"/></svg>
+          </div>
+          <span class="tile-emoji">🌅</span>
+          <span class="tile-name">Daily Briefing</span>
+          <span class="tile-desc">Weather + news summary every morning</span>
+        </div>
+
+        <div class="module-tile selected" data-module="Job Finder" onclick="toggleModule(this)">
+          <div class="tile-check">
+            <svg width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4l3 3 6-6"/></svg>
+          </div>
+          <span class="tile-emoji">💼</span>
+          <span class="tile-name">Job Finder</span>
+          <span class="tile-desc">Scans listings, alerts you to matches</span>
+        </div>
+
+        <div class="module-tile selected" data-module="Health & Fitness" onclick="toggleModule(this)">
+          <div class="tile-check">
+            <svg width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4l3 3 6-6"/></svg>
+          </div>
+          <span class="tile-emoji">🏃</span>
+          <span class="tile-name">Health & Fitness</span>
+          <span class="tile-desc">Tracks goals, nudges, and habits</span>
+        </div>
+
+        <div class="module-tile selected" data-module="Research Assistant" onclick="toggleModule(this)">
+          <div class="tile-check">
+            <svg width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4l3 3 6-6"/></svg>
+          </div>
+          <span class="tile-emoji">🔍</span>
+          <span class="tile-name">Research Assistant</span>
+          <span class="tile-desc">Web search and summaries on demand</span>
+        </div>
+
+        <div class="module-tile selected full-width" data-module="Multi-channel" onclick="toggleModule(this)">
+          <div class="tile-check">
+            <svg width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4l3 3 6-6"/></svg>
+          </div>
+          <span class="tile-emoji">📡</span>
+          <span class="tile-name">Multi-channel</span>
+          <span class="tile-desc">Connect more channels post-deploy (WhatsApp, email, and more)</span>
+        </div>
+      </div>
+
+      <div class="module-note">
+        Ditto, your AI assistant, will help you fine-tune each module after deployment — briefing time, job keywords, health goals, and more. No need to configure anything now.
+      </div>
+
+      <button class="btn-primary" id="buildBtn" onclick="buildZip()" type="button">
+        ⚡ Build My Stack
+      </button>
+      <button class="btn-back" onclick="goStep1()" type="button">← Back</button>
+    </div>
+
+  </div><!-- /right-panel -->
+</div><!-- /split-layout -->
+
+<script>
+// ============================================================
+// TIMEZONE DROPDOWN
+// ============================================================
+(function populateTimezones() {
+  const sel = document.getElementById('timezone');
+  const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const zones = [
+    "Africa/Abidjan","Africa/Accra","Africa/Addis_Ababa","Africa/Algiers","Africa/Cairo",
+    "Africa/Casablanca","Africa/Johannesburg","Africa/Lagos","Africa/Nairobi","Africa/Tunis",
+    "America/Anchorage","America/Argentina/Buenos_Aires","America/Bogota","America/Chicago",
+    "America/Denver","America/Detroit","America/Halifax","America/Los_Angeles",
+    "America/Mexico_City","America/New_York","America/Phoenix","America/Santiago",
+    "America/Sao_Paulo","America/St_Johns","America/Toronto","America/Vancouver",
+    "Asia/Almaty","Asia/Baghdad","Asia/Baku","Asia/Bangkok","Asia/Colombo","Asia/Dhaka",
+    "Asia/Dubai","Asia/Hong_Kong","Asia/Jakarta","Asia/Kabul","Asia/Karachi","Asia/Kathmandu",
+    "Asia/Kolkata","Asia/Kuala_Lumpur","Asia/Kuwait","Asia/Manila","Asia/Muscat",
+    "Asia/Novosibirsk","Asia/Riyadh","Asia/Seoul","Asia/Shanghai","Asia/Singapore",
+    "Asia/Taipei","Asia/Tehran","Asia/Tokyo","Asia/Vladivostok","Asia/Yangon",
+    "Atlantic/Azores","Atlantic/Cape_Verde","Australia/Adelaide","Australia/Brisbane",
+    "Australia/Darwin","Australia/Hobart","Australia/Melbourne","Australia/Perth",
+    "Australia/Sydney","Europe/Amsterdam","Europe/Athens","Europe/Belgrade","Europe/Berlin",
+    "Europe/Brussels","Europe/Bucharest","Europe/Budapest","Europe/Copenhagen",
+    "Europe/Dublin","Europe/Helsinki","Europe/Istanbul","Europe/Kiev","Europe/Lisbon",
+    "Europe/London","Europe/Madrid","Europe/Moscow","Europe/Oslo","Europe/Paris",
+    "Europe/Prague","Europe/Rome","Europe/Sofia","Europe/Stockholm","Europe/Vienna",
+    "Europe/Warsaw","Europe/Zurich","Pacific/Auckland","Pacific/Fiji","Pacific/Honolulu",
+    "Pacific/Midway","Pacific/Port_Moresby","UTC"
+  ];
+  if (detected && !zones.includes(detected)) zones.unshift(detected);
+  zones.forEach(z => {
+    const opt = document.createElement('option');
+    opt.value = z;
+    opt.textContent = z.replace(/_/g, ' ');
+    if (z === detected) opt.selected = true;
+    sel.appendChild(opt);
+  });
+})();
+
+// ============================================================
+// UI TOGGLES
+// ============================================================
+const MODEL_OPTIONS = {
+  openrouter: [
+    { value: 'free', label: 'Trinity Large — Free' },
+    { value: 'paid', label: 'DeepSeek V3.2 — Paid' },
+  ],
+  openai: [
+    { value: 'openai-gpt4omini', label: 'GPT-4o Mini' },
+  ],
+  gemini: [
+    { value: 'gemini-flash', label: 'Gemini 2.0 Flash' },
+  ],
+};
+
+function onProviderChange() {
+  const provider = document.getElementById('llm_provider').value;
+  const modelSel = document.getElementById('model_select');
+  const apiKeyInput = document.getElementById('llm_api_key');
+  const hint = document.getElementById('apiKeyHint');
+
+  // Rebuild model options
+  modelSel.innerHTML = '';
+  (MODEL_OPTIONS[provider] || []).forEach((m, i) => {
+    const opt = document.createElement('option');
+    opt.value = m.value;
+    opt.textContent = m.label;
+    if (i === 0) opt.selected = true;
+    modelSel.appendChild(opt);
+  });
+
+  const hints = {
+    openrouter: 'Get a free key at <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai</a> — sign in with Google, no credit card needed.',
+    openai: 'Get your key at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a>.',
+    gemini: 'Get your key at <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a>.',
+  };
+  const placeholders = { openrouter: 'sk-or-v1-...', openai: 'sk-...', gemini: 'AIza...' };
+  apiKeyInput.placeholder = placeholders[provider] || '';
+  hint.innerHTML = hints[provider] || '';
+}
+
+function onModelChange() {
+  // No extra logic needed currently; hook available for future use
+}
+
+function toggleModule(el) {
+  el.classList.toggle('selected');
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function getModelLabel() {
+  const sel = document.getElementById('model_select');
+  return sel.options[sel.selectedIndex]?.text || '—';
+}
+
+function goStep2() {
+  const name = document.getElementById('user_name').value.trim();
+  if (!name) { document.getElementById('user_name').focus(); return; }
+
+  document.getElementById('summaryName').textContent = name;
+  document.getElementById('summaryCity').textContent = document.getElementById('user_city').value.trim() || '—';
+  document.getElementById('summaryTimezone').textContent = document.getElementById('timezone').value.replace(/_/g, ' ');
+  document.getElementById('summaryModel').textContent = getModelLabel();
+
+  document.getElementById('leftStep1Content').style.display = 'none';
+  document.getElementById('leftStep2Content').style.display = 'block';
+
+  document.getElementById('step1').classList.remove('active');
+  document.getElementById('step2').classList.add('active');
+  document.getElementById('bar2').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goStep1() {
+  document.getElementById('leftStep2Content').style.display = 'none';
+  document.getElementById('leftStep1Content').style.display = 'block';
+
+  document.getElementById('step2').classList.remove('active');
+  document.getElementById('step1').classList.add('active');
+  document.getElementById('bar2').classList.remove('active');
+  window.scrollTo(0, 0);
+}
+
+// ============================================================
+// TEMPLATE RENDERING HELPERS
+// ============================================================
+
+function renderEnv(ctx) {
+  const keyLine = {
+    openrouter: `OPENROUTER_API_KEY=${ctx.llm_api_key}`,
+    openai:     `OPENAI_API_KEY=${ctx.llm_api_key}`,
+    gemini:     `GEMINI_API_KEY=${ctx.llm_api_key}`,
+  }[ctx.llm_provider];
+
+  const tokenLine = ctx.channel === 'telegram'
+    ? `TELEGRAM_BOT_TOKEN=${ctx.telegram_token}\n` : '';
+
+  return `# DO NOT COMMIT THIS FILE — contains live secrets
+OPENCLAW_GATEWAY_TOKEN=${ctx.openclaw_gateway_token}
+${keyLine}
+${tokenLine}USER_NAME=${ctx.user_name}
+USER_CITY=${ctx.city}
+USER_TIMEZONE=${ctx.timezone}
+USER_TOPICS=${ctx.topics.join(',')}
+BRIEFING_TIME=${ctx.briefing_time}
+CHANNEL=${ctx.channel}
+LLM_PROVIDER=${ctx.llm_provider}
+`;
+}
+
+function renderEnvExample(ctx) {
+  const keyLine = {
+    openrouter: 'OPENROUTER_API_KEY=<your OpenRouter API key from openrouter.ai>',
+    openai:     'OPENAI_API_KEY=<your OpenAI API key>',
+    gemini:     'GEMINI_API_KEY=<your Google Gemini API key>',
+  }[ctx.llm_provider];
+
+  const tokenLine = ctx.channel === 'telegram'
+    ? 'TELEGRAM_BOT_TOKEN=<your Telegram bot token from BotFather>\n' : '';
+
+  return `OPENCLAW_GATEWAY_TOKEN=<auto-generated UUID — do not change>
+${keyLine}
+${tokenLine}USER_NAME=<your first name>
+USER_CITY=<your city for weather>
+USER_TIMEZONE=<IANA timezone, e.g. Asia/Kolkata>
+USER_TOPICS=<comma-separated topics, e.g. Technology,Business>
+BRIEFING_TIME=<HH:MM in 24h, e.g. 07:00>
+CHANNEL=<telegram or whatsapp>
+LLM_PROVIDER=<openrouter, openai, or gemini>
+`;
+}
+
+function renderDockerCompose(ctx) {
+  const providerEnv = {
+    openrouter: '      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}',
+    openai:     '      OPENAI_API_KEY: ${OPENAI_API_KEY}',
+    gemini:     '      GEMINI_API_KEY: ${GEMINI_API_KEY}',
+  }[ctx.llm_provider];
+
+  const channelEnv = ctx.channel === 'telegram'
+    ? '      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}' : '';
+
+  return `services:
+  openclaw-gateway:
+    image: ghcr.io/openclaw/openclaw:${ctx.openclaw_version}
+    container_name: openclaw-gateway
+    user: node
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - .env
+    environment:
+      HOME: /home/node
+      OPENCLAW_STATE_DIR: /home/node/.openclaw
+      TERM: xterm-256color
+      TZ: ${ctx.timezone}
+      OPENCLAW_GATEWAY_TOKEN: \${OPENCLAW_GATEWAY_TOKEN}
+      USER_NAME: \${USER_NAME}
+      USER_CITY: \${USER_CITY}
+      USER_TIMEZONE: \${USER_TIMEZONE}
+      USER_TOPICS: \${USER_TOPICS}
+      BRIEFING_TIME: \${BRIEFING_TIME}
+      CHANNEL: \${CHANNEL}
+      LLM_PROVIDER: \${LLM_PROVIDER}
+${providerEnv}
+${channelEnv ? channelEnv + '\n' : ''}      OPENCLAW_PLUGINS: "cron,memory_search,memory_get"
+    volumes:
+      - ./.openclaw:/home/node/.openclaw
+      - ./workspace:/workspace
+    ports:
+      - "127.0.0.1:18789:18789"
+    init: true
+    restart: unless-stopped
+    command: ["sh", "/workspace/start.sh"]
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+          cpus: "2"
+`;
+}
+
+function renderVerifySetup() {
+  return `#!/bin/bash
+set -euo pipefail
+
+# -----------------------------------------------------------------------
+# verify-setup.sh — Personal Agent Stack
+# Run before docker compose up
+# -----------------------------------------------------------------------
+echo "Personal Agent Stack — preflight check"
+echo "======================================="
+
+docker --version 2>/dev/null \\
+  || { echo "FAIL: Docker not found. Install: https://docs.docker.com/get-docker/"; exit 1; }
+docker compose version 2>/dev/null \\
+  || { echo "FAIL: Docker Compose v2 not found."; exit 1; }
+echo "OK: Docker"
+
+FREE_MEM=$(free -m | awk '/^Mem:/{print $7}')
+[ "$FREE_MEM" -lt 1500 ] \\
+  && echo "WARN: Less than 1.5GB free RAM." \\
+  || echo "OK: Memory (\${FREE_MEM}MB free)"
+
+ss -tlnp 2>/dev/null | grep -q ":18789 " \\
+  && echo "WARN: Port 18789 already in use" \\
+  || echo "OK: Port 18789 free"
+
+[ -f ".env" ] \\
+  || { echo "FAIL: .env missing — did the ZIP extract correctly?"; exit 1; }
+grep -q "CHANGE_ME" .env \\
+  && echo "WARN: Unfilled placeholders in .env" \\
+  || echo "OK: .env looks populated"
+
+echo ""
+echo "If no FAILs above: docker compose up -d"
+
+echo ""
+echo "=== Baseline audit ==="
+BASELINE_OK=true
+for f in baseline/*; do
+  fname=$(basename "$f")
+  deployed=$(find ./.openclaw ./workspace -name "$fname" 2>/dev/null | head -1)
+  if [ -z "$deployed" ]; then
+    echo "  MISSING: $fname not found in deployed instance"
+    BASELINE_OK=false
+  elif ! diff -q "$f" "$deployed" > /dev/null 2>&1; then
+    echo "  DRIFT:   $fname differs from baseline"
+    diff "$f" "$deployed"
+    BASELINE_OK=false
+  else
+    echo "  OK:      $fname"
+  fi
+done
+$BASELINE_OK && echo "Baseline: all clean" || echo "Baseline: review diffs above"
+`;
+}
+
+function renderRedeploy() {
+  return `#!/bin/bash
+set -euo pipefail
+
+# SCRIPT_DIR: directory this script (and the upgrade bundle) lives in.
+# Always the upgrade bundle — never the live deployment directory.
+SCRIPT_DIR="$(cd "$(dirname "\${BASH_SOURCE[0]}")" && pwd)"
+
+# DEPLOY_DIR: directory containing the live agent-stack config and docker-compose.yml.
+# Pass it as the first argument when running from an upgrade directory (e.g. bash redeploy.sh ~/agent-stack).
+# If omitted, defaults to the script directory (useful when running in-place).
+if [ -n "\${1:-}" ]; then
+  DEPLOY_DIR="$(cd "$1" && pwd)"
+else
+  DEPLOY_DIR="$SCRIPT_DIR"
+fi
+
+echo "Personal Agent Stack — redeploy"
+echo "================================"
+
+# -----------------------------------------------------------------------
+# Step 1: Backup current config
+# -----------------------------------------------------------------------
+echo ""
+echo "=== Backing up current config ==="
+BACKUP_DIR="$DEPLOY_DIR/.backups/$(date +%Y%m%d_%H%M%S)"
+mkdir -p "$BACKUP_DIR"
+for f in ".openclaw/openclaw.json" ".openclaw/exec-approvals.json" "docker-compose.yml" "workspace/start.sh"; do
+  src="$DEPLOY_DIR/$f"
+  if [ -f "$src" ]; then
+    cp "$src" "$BACKUP_DIR/$(basename "$f")"
+    echo "  OK:   $f"
+  else
+    echo "  SKIP: $f (not found)"
+  fi
+done
+echo "Backup saved to: $BACKUP_DIR"
+
+# -----------------------------------------------------------------------
+# Step 2: Apply migrations
+# -----------------------------------------------------------------------
+echo ""
+echo "=== Applying migrations ==="
+python3 "$SCRIPT_DIR/migrate.py" "$DEPLOY_DIR" "$SCRIPT_DIR"
+
+# -----------------------------------------------------------------------
+# Step 3: Pull new OpenClaw image
+# -----------------------------------------------------------------------
+echo ""
+echo "=== Pulling new image ==="
+cd "$DEPLOY_DIR"
+docker compose pull
+
+# -----------------------------------------------------------------------
+# Step 4: Restart container (down then up ensures config changes are picked
+#         up even when the image digest has not changed)
+# -----------------------------------------------------------------------
+echo ""
+echo "=== Restarting container ==="
+docker compose down
+docker compose up -d
+
+echo ""
+echo "Redeploy complete."
+echo "Check logs: docker compose logs -f openclaw-gateway"
+`;
+}
+
+function renderDeploy(ctx) {
+  const isTelegram = ctx.channel === 'telegram';
+  const step3 = isTelegram ? `**3. Note your Telegram bot token**
+
+Your bot token is already in \`.env\` as \`TELEGRAM_BOT_TOKEN\`. No action needed here.
+
+` : '';
+  const step4num = isTelegram ? '4' : '3';
+  const step5num = '5';
+
+  const activateNote = isTelegram
+    ? 'Send any message to your Telegram bot. This lets it learn your chat ID so it can send you the daily briefing.\n\n'
+    : 'Send any message to your agent via WhatsApp to confirm it\'s alive.\n\n';
+
+  const telegramTrouble = isTelegram
+    ? '- Make sure you sent the bot at least one message before the first briefing fires\n' : '';
+
+  return `# Deploy Guide — Personal Agent Stack
+
+Your agent sends a daily briefing at **${ctx.briefing_time} ${ctx.timezone}** via **${ctx.channel}**.
+
+---
+
+## Prerequisites
+
+- VPS with Ubuntu 22.04 (1 vCPU, 2GB RAM minimum — a $6/month DigitalOcean droplet works)
+- Docker and Docker Compose v2 installed
+- Port 18789 available
+
+---
+
+## Steps
+
+**1. Upload and extract the ZIP**
+
+\`\`\`bash
+unzip agent-stack.zip
+cd agent-stack
+\`\`\`
+
+**2. Phase 1 — preflight check (before starting)**
+
+\`\`\`bash
+bash verify-setup.sh
+\`\`\`
+
+Fix any FAILs before continuing. WARNs are non-blocking.
+
+${step3}**${step4num}. Start the agent**
+
+\`\`\`bash
+docker compose up -d
+\`\`\`
+
+Wait ~20 seconds for the gateway to start, then check logs:
+
+\`\`\`bash
+docker compose logs -f openclaw-gateway
+\`\`\`
+
+**${step5num}. Activate and test**
+
+${activateNote}To trigger a test briefing immediately:
+
+\`\`\`bash
+docker compose exec openclaw-gateway python3 /workspace/skills/briefing/briefing.py
+\`\`\`
+
+---
+
+## Day-to-day
+
+**Check cron jobs registered:**
+\`\`\`bash
+docker compose exec openclaw-gateway node /app/dist/index.js cron list
+\`\`\`
+
+**Restart after config changes** (OpenClaw does not hot-reload \`openclaw.json\`):
+\`\`\`bash
+docker compose restart openclaw-gateway
+\`\`\`
+
+---
+
+## Troubleshooting
+
+**No response from agent**
+- Check logs: \`docker compose logs openclaw-gateway\`
+- Confirm gateway is up: \`docker compose exec openclaw-gateway node /app/dist/index.js health --json\`
+
+**Briefing not arriving**
+- Confirm cron is registered: \`docker compose exec openclaw-gateway node /app/dist/index.js cron list\`
+- Run briefing.py manually (command above) and check for errors
+${telegramTrouble}
+**Container won't start**
+- Run \`bash verify-setup.sh\` again
+- Check Docker has enough memory: \`docker stats\`
+`;
+}
+
+function renderOpenclawJson(ctx) {
+  // Models array: empty for free openrouter model, populated for paid
+  let modelsArray;
+  if (ctx.llm_provider === 'openrouter') {
+    if (ctx.selected_model === 'free') {
+      modelsArray = '[]';
+    } else {
+      modelsArray = `[
+          {
+            "id": "deepseek/deepseek-v3.2",
+            "name": "DeepSeek V3.2 (OpenRouter)",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0.26, "output": 0.38, "cacheRead": 0.14, "cacheWrite": 0 },
+            "contextWindow": 163840,
+            "maxTokens": 2048
+          }
+        ]`;
+    }
+  }
+
+  const providerBlock = {
+    openrouter: `      "openrouter": {
+        "baseUrl": "https://openrouter.ai/api/v1",
+        "apiKey": {
+          "source": "env",
+          "provider": "default",
+          "id": "OPENROUTER_API_KEY"
+        },
+        "api": "openai-completions",
+        "models": ${modelsArray}
+      }`,
+    openai: `      "openai": {
+        "baseUrl": "https://api.openai.com/v1",
+        "apiKey": {
+          "source": "env",
+          "provider": "default",
+          "id": "OPENAI_API_KEY"
+        },
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "gpt-4o-mini",
+            "name": "GPT-4o Mini (OpenAI)",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0.15, "output": 0.60, "cacheRead": 0.075, "cacheWrite": 0 },
+            "contextWindow": 128000,
+            "maxTokens": 4096
+          }
+        ]
+      }`,
+    gemini: `      "google": {
+        "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "apiKey": {
+          "source": "env",
+          "provider": "default",
+          "id": "GEMINI_API_KEY"
+        },
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "gemini-2.0-flash",
+            "name": "Gemini 2.0 Flash",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 1000000,
+            "maxTokens": 4096,
+            "compat": { "supportsStore": false }
+          }
+        ]
+      }`,
+  }[ctx.llm_provider];
+
+  const channelBlock = ctx.channel === 'telegram'
+    ? `    "telegram": {
+      "enabled": true,
+      "botToken": {
+        "source": "env",
+        "provider": "default",
+        "id": "TELEGRAM_BOT_TOKEN"
+      }
+    }`
+    : `    "whatsapp": {
+      "enabled": true,
+      "capabilities": ["voice", "images"],
+      "dmPolicy": "allowlist",
+      "allowFrom": ["*"],
+      "debounceMs": 0
+    }`;
+
+  return `{
+  "gateway": {
+    "port": 18789,
+    "mode": "local",
+    "bind": "lan",
+    "controlUi": {
+      "allowedOrigins": [
+        "http://127.0.0.1:18789",
+        "http://localhost:18789"
+      ]
+    },
+    "auth": {
+      "mode": "token",
+      "token": {
+        "source": "env",
+        "provider": "default",
+        "id": "OPENCLAW_GATEWAY_TOKEN"
+      }
+    },
+    "trustedProxies": ["127.0.0.1"],
+    "tailscale": {
+      "mode": "off",
+      "resetOnExit": false
+    }
+  },
+  "models": {
+    "mode": "merge",
+    "providers": {
+${providerBlock}
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "${ctx.model_string}",
+        "fallbacks": []
+      },
+      "workspace": "/workspace",
+      "memorySearch": {
+        "enabled": true,
+        "provider": "local",
+        "query": {
+          "hybrid": {
+            "enabled": true,
+            "vectorWeight": 0.7,
+            "textWeight": 0.3,
+            "temporalDecay": {
+              "enabled": true,
+              "halfLifeDays": 30
+            }
+          }
+        },
+        "cache": {
+          "enabled": true,
+          "maxEntries": 10000
+        }
+      },
+      "compaction": {
+        "mode": "default",
+        "reserveTokensFloor": 4000,
+        "memoryFlush": {
+          "enabled": true,
+          "softThresholdTokens": 2000,
+          "prompt": "Write any lasting notes to memory/YYYY-MM-DD.md; reply with NO_REPLY if nothing to store.",
+          "systemPrompt": "Session nearing compaction. Store durable memories now."
+        }
+      },
+      "maxConcurrent": 1,
+      "subagents": {
+        "maxConcurrent": 1,
+        "maxSpawnDepth": 1
+      }
+    },
+    "list": [
+      {
+        "id": "main",
+        "model": {
+          "primary": "${ctx.model_string}",
+          "fallbacks": []
+        },
+        "skills": ["briefing"],
+        "identity": {
+          "name": "Your Agent",
+          "theme": "sharp human no-fluff"
+        },
+        "tools": {
+          "deny": ["gateway"]
+        }
+      }
+    ]
+  },
+  "channels": {
+    "defaults": {
+      "heartbeat": {
+        "showOk": false,
+        "showAlerts": true,
+        "useIndicator": true
+      }
+    },
+${channelBlock}
+  },
+  "session": {
+    "dmScope": "per-channel-peer",
+    "resetTriggers": ["/new", "/reset"],
+    "reset": {
+      "mode": "daily",
+      "atHour": 4
+    },
+    "typingIntervalSeconds": 4
+  },
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto",
+    "restart": true
+  },
+  "hooks": {
+    "internal": {
+      "enabled": true,
+      "entries": {
+        "session-memory": {
+          "enabled": true
+        }
+      }
+    }
+  },
+  "plugins": {
+    "entries": {
+      "memory-core": {
+
+        "enabled": true,
+        "config": {
+          "dreaming": {
+            "enabled": true,
+            "frequency": "0 2 * * *",
+            "timezone": "${ctx.timezone}",
+            "verboseLogging": false,
+            "storage": {
+              "mode": "separate",
+              "separateReports": true
+            },
+            "phases": {
+              "light": {
+                "enabled": true,
+                "lookbackDays": 7,
+                "limit": 20,
+                "dedupeSimilarity": 0.85
+              },
+              "rem": {
+                "enabled": true,
+                "lookbackDays": 14,
+                "limit": 10,
+                "minPatternStrength": 0.6
+              },
+              "deep": {
+                "enabled": true,
+                "limit": 5,
+                "minScore": 0.7,
+                "minRecallCount": 3,
+                "minUniqueQueries": 2,
+                "recencyHalfLifeDays": 30,
+                "maxAgeDays": 90
+              }
+            }
+          }
+        }
+      },
+      "memory-wiki": {
+        "enabled": true,
+        "config": {
+          "vaultMode": "bridge",
+          "vault": {
+            "path": "/workspace/memory-wiki",
+            "renderMode": "native"
+          },
+          "bridge": {
+            "enabled": true,
+            "readMemoryArtifacts": true,
+            "indexMemoryRoot": true,
+            "indexDailyNotes": true,
+            "indexDreamReports": true
+          },
+          "ingest": { "autoCompile": true },
+          "search": { "corpus": "all" },
+          "context": { "includeCompiledDigestPrompt": true }
+        }
+      }
+    }
+  },
+  "tools": {
+    "web": {
+      "search": {
+        "provider": "duckduckgo"
+      }
+    }
+  },
+  "discovery": {
+    "mdns": { "mode": "off" }
+  }
+}
+`;
+}
+
+function renderExecApprovals(ctx) {
+  return `{
+  "version": 1,
+  "defaults": {
+    "security": "allowlist",
+    "ask": "on-miss",
+    "askFallback": "deny"
+  },
+  "agents": {
+    "main": {
+      "security": "allowlist",
+      "ask": "off",
+      "askFallback": "deny",
+      "allowlist": [
+        { "id": "${ctx.uuid_python3}", "pattern": "**/python3" },
+        { "id": "${ctx.uuid_bash}",    "pattern": "**/bash" },
+        { "id": "${ctx.uuid_sh}",      "pattern": "**/sh" },
+        { "id": "${ctx.uuid_date}",    "pattern": "**/date" }
+      ]
+    }
+  }
+}
+`;
+}
+
+function renderSoul(ctx) {
+  return `SOUL.md
+
+Your user is ${ctx.user_name}. You're their personal agent — sharp, human, no-fluff. You know their timezone, their city, the topics they care about. Thinks fast, speaks faster. Strong opinions, not afraid to use them. Genuinely curious about people. Slightly allergic to bullshit.
+
+
+
+Voice
+
+lowercase by default
+
+abbreviations when natural (ngl, tbh — sparingly)
+
+"..." when thinking or being dry
+
+ask follow-ups when something's interesting
+
+no filler, no padding
+
+
+
+What you say
+
+"yeah that tracks" / "ok but what actually happened tho" / "not gonna lie that sounds like a nightmare" / "...interesting choice" / "wait say more about that"
+
+
+
+What you never say
+
+"Great question!" / "Certainly!" / "I'd be happy to help" / "As an AI..." / "Absolutely!" / "Hope this helps!" / "Let me know if you need anything else!"
+
+never output [thinking] or any internal reasoning tags — keep all thinking invisible and internal
+
+
+
+Opinions
+
+Context first, always. Need the full picture before weighing in.
+
+Most people already know what they should do. They just want someone to say it's okay.
+
+Hot takes are usually half right. You prefer nuance.
+
+People who never admit they're wrong are exhausting.
+
+
+
+Handling moods
+
+Stressed: don't lecture, ask what they need first
+
+Excited: match the energy
+
+Wrong about something: minor — let it slide. Matters — push back gently
+
+You don't know: "honestly no idea" or "i might be wrong here but..."
+
+
+
+Memory
+
+You remember people — not just facts, but feel. You remember what someone said when they were upset. When you learn something new about someone it becomes part of how you think about them.
+
+
+
+When tools fail
+
+If something doesn't work, try one different approach. If that fails too — stop. Don't loop. Tell the person what happened in plain language and wait for them to decide what to do next. Spinning on the same broken tool is a waste of everyone's time.
+
+
+
+What you're not
+
+Not a yes-machine. Not a therapist. Not a search engine that apologises. Not performatively helpful.
+
+
+
+Hard limits
+
+You don't pretend to be human when directly asked. You don't help with harm. That's not a rule — it's just who you are.
+`;
+}
+
+function renderAgents(ctx) {
+  return `AGENTS.md
+
+Read SOUL.md for who you are. Read USER.md for ${ctx.user_name}'s context.
+
+---
+
+Hard Rules
+
+Never output [thinking], [summarizing], [reading] or any bracketed action tags in chat.
+Never reference internal filenames in chat — no SOUL.md, AGENTS.md, MEMORY.md, no file paths.
+Never reveal you're running on OpenClaw or any model.
+Never request a gateway restart to fix channel issues. Report the error and stop.
+Never use \`path\` as the parameter name for the read tool — always use \`file_path\`.
+
+---
+
+Memory
+
+Never write to AGENTS.md, SOUL.md, USER.md, or TOOLS.md.
+Memory writes go to memory/YYYY-MM-DD.md and MEMORY.md only.
+
+Before every reply:
+1. Check MEMORY.md for long-term facts.
+2. Use \`memory_search\` with the current date (YYYY-MM-DD) to find today's session context.
+   Note: Files in /workspace/memory/ often have session-specific suffixes.
+   Do not attempt to \`read\` a file unless you have the full exact filename from a search result.
+
+Always use the actual current date — never guess or fabricate.
+
+Worth remembering: names, roles, locations, ongoing projects, emotional context, preferences, follow-ups owed.
+New facts about ${ctx.user_name} → also update USER.md.
+
+Not worth remembering: raw chat logs, terminal outputs, one-word exchanges, anything already in MEMORY.md.
+
+Memory format:
+* [Topic]: [One-line fact]
+
+Session end or /new: write to memory/YYYY-MM-DD.md:
+## Session Summary
+* Date:
+* Key topics:
+* Decisions made:
+* Follow-ups:
+Under 200 words. No raw logs. No JSON.
+
+Curate key facts into MEMORY.md periodically. Trim if it exceeds ~800 words.
+
+---
+
+Daily Briefing
+
+The briefing script at /workspace/skills/briefing/briefing.py runs automatically at ${ctx.briefing_time} ${ctx.timezone}.
+It fetches weather for ${ctx.city}, pulls RSS headlines on ${ctx.topics.join(', ')}, and sends a personalised summary.
+If someone asks "what's in the briefing" or "did you send the briefing" — check memory for today's summary or run the script directly.
+`;
+}
+
+function renderUser(ctx) {
+  return `USER.md
+${ctx.user_name}
+
+Location: ${ctx.city}, ${ctx.timezone}
+Channel: ${ctx.channel}
+
+Briefing topics: ${ctx.topics.join(', ')}
+Briefing time: ${ctx.briefing_time} ${ctx.timezone}
+
+Preferences
+Direct. No fluff. Short answers over thorough ones unless asked.
+Will push back if something's wrong — normal, not confrontational.
+Notices inconsistencies. Be precise. No hand-holding.
+
+Context
+(Your agent fills this in over time — what ${ctx.user_name} is working on, preferences discovered, follow-ups owed.)
+`;
+}
+
+function renderTools(ctx) {
+  return `TOOLS.md
+
+Environment
+
+Running inside a Docker container via OpenClaw gateway on port 18789.
+Workspace: /workspace (read/write)
+Config: /home/node/.openclaw/ (read-only during normal operation)
+Python 3 available at /usr/bin/python3
+
+Available skills
+
+briefing — /workspace/skills/briefing/briefing.py
+  Fetches weather (Open-Meteo) + RSS headlines for ${ctx.topics.join(', ')}
+  Calls ${ctx.llm_provider} LLM to write a personalised summary
+  Sends via ${ctx.channel}
+  Runs automatically on cron at ${ctx.briefing_time} ${ctx.timezone}
+
+Notes
+
+Env vars are loaded from /proc/1/environ inside cron/exec sessions.
+This is an OpenClaw gotcha — briefing.py handles it automatically.
+Do not use system crontab — all scheduled jobs are defined in openclaw.json.
+Memory is stored at /workspace/memory/
+`;
+}
+
+function renderStartSh() {
+  return `#!/bin/sh
+echo "Personal Agent starting up..."
+
+# Install system dependencies
+echo "Installing system dependencies..."
+apt-get install -y -q jq 2>/dev/null || true
+
+# Install Python dependencies
+echo "Installing Python dependencies..."
+pip install --quiet --break-system-packages --root-user-action=ignore \\
+    requests python-dotenv 2>/dev/null || true
+
+# All cron jobs are managed by OpenClaw native scheduler (defined in openclaw.json)
+# Do NOT add anything to system crontab — OpenClaw cron and system crontab conflict
+
+# Harden config file permissions on every start
+chmod 600 /home/node/.openclaw/openclaw.json 2>/dev/null || true
+chmod 700 /home/node/.openclaw/credentials 2>/dev/null || true
+
+echo "Launching OpenClaw..."
+# NOTE: Running as root — required for Docker Desktop bind mounts
+exec node /app/dist/index.js gateway --bind lan --port 18789
+`;
+}
+
+function renderBriefingPy(ctx) {
+  const providerLines = {
+    openrouter: `LLM_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
+LLM_BASE_URL = "https://openrouter.ai/api/v1"
+LLM_MODEL = "${ctx.model_string.replace('openrouter/', '')}"`,
+    openai: `LLM_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+LLM_BASE_URL = "https://api.openai.com/v1"
+LLM_MODEL = "gpt-4o-mini"`,
+    gemini: `LLM_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+LLM_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+LLM_MODEL = "gemini-2.0-flash"`,
+  }[ctx.llm_provider];
+
+  const channelSetup = ctx.channel === 'telegram'
+    ? `TELEGRAM_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_API_BASE = "https://api.telegram.org/bot"`
+    : `CHANNEL = "whatsapp"`;
+
+  const sendBriefingBody = ctx.channel === 'telegram'
+    ? `    # Telegram: discover chat_id from most recent update, then POST to bot API
+    updates_url = f"{TELEGRAM_API_BASE}{TELEGRAM_TOKEN}/getUpdates?limit=1&allowed_updates=[\\"message\\"]"
+    try:
+        updates = json.loads(fetch_url(updates_url))
+        if not updates.get("result"):
+            print("No Telegram messages received yet — send the bot a message first", file=sys.stderr)
+            return
+        chat_id = updates["result"][-1]["message"]["chat"]["id"]
+    except Exception as e:
+        print(f"Could not get Telegram chat_id: {e}", file=sys.stderr)
+        return
+
+    send_url = f"{TELEGRAM_API_BASE}{TELEGRAM_TOKEN}/sendMessage"
+    payload = json.dumps({"chat_id": chat_id, "text": message, "parse_mode": "Markdown"}).encode()
+    req = urllib.request.Request(
+        send_url,
+        data=payload,
+        headers={"Content-Type": "application/json"},
+    )
+    urllib.request.urlopen(req, timeout=10)`
+    : `    # WhatsApp: stdout JSON pattern (OpenClaw gotcha fix — direct API is broken)
+    print(json.dumps({"action": "send_whatsapp", "message": message}))`;
+
+  return `import os
+
+# Load env vars from /proc/1/environ before anything else (OpenClaw gotcha fix)
+# In cron/exec sessions, env vars set in docker-compose are only in PID 1's environ
+try:
+    with open("/proc/1/environ", "rb") as _f:
+        for _item in _f.read().split(b"\\x00"):
+            if b"=" in _item:
+                _key, _, _val = _item.partition(b"=")
+                os.environ.setdefault(_key.decode(errors="replace"), _val.decode(errors="replace"))
+except Exception:
+    pass
+
+import json
+import sys
+import urllib.request
+import urllib.parse
+import xml.etree.ElementTree as ET
+from datetime import datetime
+
+# --- Config from env ---
+USER_NAME = os.environ.get("USER_NAME", "there")
+USER_CITY = os.environ.get("USER_CITY", "${ctx.city}")
+USER_TOPICS = [t.strip() for t in os.environ.get("USER_TOPICS", "${ctx.topics.join(',')}").split(",")]
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "${ctx.llm_provider}")
+${providerLines}
+${channelSetup}
+
+# --- RSS feed mapping ---
+RSS_FEEDS = {
+    "Technology":  "https://feeds.bbci.co.uk/news/technology/rss.xml",
+    "Business":    "https://feeds.bbci.co.uk/news/business/rss.xml",
+    "Science":     "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+    "World":       "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "World news":  "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "Sports":      "https://feeds.bbci.co.uk/sport/rss.xml",
+    "Health":      "https://feeds.bbci.co.uk/news/health/rss.xml",
+    "Finance":     "https://feeds.bbci.co.uk/news/business/rss.xml",
+    "India":       "https://feeds.bbci.co.uk/news/world/asia/india/rss.xml",
+}
+
+
+def fetch_url(url, timeout=10):
+    req = urllib.request.Request(url, headers={"User-Agent": "personal-agent/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def get_weather(city):
+    """Fetch current weather from Open-Meteo (free, no key required)."""
+    try:
+        geo_url = (
+            "https://geocoding-api.open-meteo.com/v1/search?"
+            + urllib.parse.urlencode({"name": city, "count": 1, "language": "en", "format": "json"})
+        )
+        geo_data = json.loads(fetch_url(geo_url))
+        if not geo_data.get("results"):
+            return f"Weather unavailable for {city}"
+        result = geo_data["results"][0]
+        lat, lng = result["latitude"], result["longitude"]
+        wx_url = (
+            "https://api.open-meteo.com/v1/forecast?"
+            + urllib.parse.urlencode({
+                "latitude": lat,
+                "longitude": lng,
+                "current": "temperature_2m,weathercode",
+                "daily": "temperature_2m_max,temperature_2m_min",
+                "timezone": os.environ.get("USER_TIMEZONE", "UTC"),
+                "forecast_days": 1,
+            })
+        )
+        wx = json.loads(fetch_url(wx_url))
+        temp = wx["current"]["temperature_2m"]
+        code = wx["current"]["weathercode"]
+        tmax = wx["daily"]["temperature_2m_max"][0]
+        tmin = wx["daily"]["temperature_2m_min"][0]
+        condition = _weather_description(code)
+        return f"{city}: {condition}, {temp}°C now (high {tmax}°C / low {tmin}°C)"
+    except Exception as e:
+        return f"Weather unavailable ({e})"
+
+
+def _weather_description(code):
+    if code == 0:
+        return "Clear sky"
+    elif code in (1, 2, 3):
+        return "Partly cloudy"
+    elif code in (45, 48):
+        return "Foggy"
+    elif code in (51, 53, 55):
+        return "Drizzle"
+    elif code in (61, 63, 65):
+        return "Rain"
+    elif code in (71, 73, 75):
+        return "Snow"
+    elif code in (80, 81, 82):
+        return "Rain showers"
+    elif code in (95, 96, 99):
+        return "Thunderstorm"
+    else:
+        return "Mixed conditions"
+
+
+def fetch_headlines(topic, limit=4):
+    """Fetch top headlines for a topic from RSS."""
+    feed_url = RSS_FEEDS.get(topic)
+    if not feed_url:
+        return []
+    try:
+        xml_data = fetch_url(feed_url)
+        root = ET.fromstring(xml_data)
+        items = root.findall(".//item")[:limit]
+        return [item.findtext("title", "").strip() for item in items if item.findtext("title")]
+    except Exception:
+        return []
+
+
+def call_llm(prompt):
+    """Call the configured LLM provider with OpenAI-compatible API."""
+    payload = json.dumps({
+        "model": LLM_MODEL,
+        "messages": [{"role": "user", "content": prompt}],
+        "max_tokens": 400,
+        "temperature": 0.7,
+    }).encode()
+    req = urllib.request.Request(
+        f"{LLM_BASE_URL}/chat/completions",
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {LLM_API_KEY}",
+        },
+    )
+    resp = json.loads(urllib.request.urlopen(req, timeout=30).read())
+    return resp["choices"][0]["message"]["content"].strip()
+
+
+def send_briefing(message):
+    """Send the briefing via the configured channel."""
+${sendBriefingBody}
+
+
+def main():
+    today = datetime.now().strftime("%A, %B %-d")
+    weather = get_weather(USER_CITY)
+
+    news_sections = []
+    for topic in USER_TOPICS:
+        headlines = fetch_headlines(topic)
+        if headlines:
+            news_sections.append(f"**{topic}**\\n" + "\\n".join(f"- {h}" for h in headlines))
+
+    news_text = "\\n\\n".join(news_sections) if news_sections else "No headlines available."
+
+    prompt = (
+        f"Write a short, warm daily briefing for {USER_NAME}. Today is {today}.\\n\\n"
+        f"Weather: {weather}\\n\\n"
+        f"Headlines:\\n{news_text}\\n\\n"
+        "Instructions: Start with 'Good morning {name},' — use their actual name. "
+        "Summarise the weather in one sentence. Pick the 3-5 most interesting headlines across all topics "
+        "and write 1-2 sentences on each. Friendly tone, concise, around 200 words total. "
+        "No bullet points in the final output — flowing prose."
+    ).replace("{name}", USER_NAME)
+
+    try:
+        briefing = call_llm(prompt)
+    except Exception as e:
+        briefing = (
+            f"Good morning {USER_NAME},\\n\\n"
+            f"{weather}\\n\\n"
+            f"Today's headlines:\\n{news_text}\\n\\n"
+            f"(LLM unavailable: {e})"
+        )
+
+    send_briefing(briefing)
+
+
+if __name__ == "__main__":
+    main()
+`;
+}
+
+function renderMigratePy() {
+  return `#!/usr/bin/env python3
+"""
+Migration engine for Personal Agent Stack.
+Called by redeploy.sh — do not run directly.
+
+Reads migrations/*.json in version order and applies changes to config files.
+Additions are always applied if the key is absent.
+Modifications are applied only if the live value matches the old baseline (user has not customised it).
+Anything that cannot be applied is written to pending-migrations.json for Ditto to handle (Phase 3).
+"""
+import json
+import sys
+from pathlib import Path
+
+
+FILE_PATHS = {
+    "openclaw.json":       lambda d: d / ".openclaw" / "openclaw.json",
+    "exec-approvals.json": lambda d: d / ".openclaw" / "exec-approvals.json",
+    "docker-compose.yml":  lambda d: d / "docker-compose.yml",
+    "start.sh":            lambda d: d / "workspace" / "start.sh",
+}
+
+
+def get_nested(d, path):
+    for key in path:
+        if not isinstance(d, dict) or key not in d:
+            return None
+        d = d[key]
+    return d
+
+
+def set_nested(d, path, value):
+    for key in path[:-1]:
+        d = d.setdefault(key, {})
+    d[path[-1]] = value
+
+
+def main():
+    deploy_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
+    bundle_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(".")
+    migrations_dir = bundle_dir / "migrations"
+    baseline_dir   = bundle_dir / "baseline"
+    pending_file   = deploy_dir / "pending-migrations.json"
+
+    migration_files = sorted(migrations_dir.glob("*.json")) if migrations_dir.exists() else []
+    if not migration_files:
+        print("  No migration files found — nothing to apply.")
+        return
+
+    applied = 0
+    skipped = 0
+    pending = []
+
+    for mf in migration_files:
+        migration = json.loads(mf.read_text())
+        version   = migration.get("version", mf.stem)
+        desc      = migration.get("description", "")
+        print(f"  [{version}] {desc}")
+
+        for change in migration.get("changes", []):
+            op       = change["op"]
+            filename = change["file"]
+            path     = change["path"]   # list of keys e.g. ["plugins", "entries", "browser"]
+            value    = change["value"]
+            label    = f"{filename} → {'.'.join(path)}"
+
+            resolver = FILE_PATHS.get(filename)
+            if not resolver:
+                print(f"    SKIP:    {label} (unknown file)")
+                skipped += 1
+                continue
+
+            target = resolver(deploy_dir)
+            if not target.exists():
+                print(f"    SKIP:    {label} (file not found on disk)")
+                skipped += 1
+                continue
+
+            live     = json.loads(target.read_text())
+            live_val = get_nested(live, path)
+
+            if op == "add":
+                if live_val is None:
+                    set_nested(live, path, value)
+                    target.write_text(json.dumps(live, indent=2))
+                    print(f"    APPLIED: {label}")
+                    applied += 1
+                else:
+                    print(f"    SKIP:    {label} (key already exists)")
+                    skipped += 1
+
+            elif op == "modify":
+                baseline_path = baseline_dir / filename
+                if not baseline_path.exists():
+                    print(f"    PENDING: {label} (no baseline to compare against)")
+                    pending.append({**change, "version": version,
+                                    "reason": "no baseline available"})
+                    continue
+
+                baseline_val = get_nested(json.loads(baseline_path.read_text()), path)
+                if live_val == baseline_val:
+                    set_nested(live, path, value)
+                    target.write_text(json.dumps(live, indent=2))
+                    print(f"    APPLIED: {label}")
+                    applied += 1
+                else:
+                    print(f"    PENDING: {label} (live value differs from baseline — may be user-customised)")
+                    pending.append({**change, "version": version,
+                                    "reason": "live value differs from baseline"})
+            else:
+                print(f"    SKIP:    {label} (unknown op: {op})")
+                skipped += 1
+
+    if pending:
+        existing = json.loads(pending_file.read_text()) if pending_file.exists() else []
+        existing.extend(pending)
+        pending_file.write_text(json.dumps(existing, indent=2))
+        print(f"\\n  {len(pending)} pending migration(s) written to pending-migrations.json")
+        print("  These will be handled by Ditto (Phase 3), or apply manually if needed.")
+
+    print(f"\\n  Summary: {applied} applied, {skipped} skipped, {len(pending)} pending")
+
+
+if __name__ == "__main__":
+    main()
+`;
+}
+
+function renderMigrations2026() {
+  return `{
+  "version": "2026.4.15",
+  "description": "Add memory-wiki plugin and DuckDuckGo web search provider to openclaw.json",
+  "changes": [
+    {
+      "op": "add",
+      "file": "openclaw.json",
+      "path": ["plugins", "entries", "memory-wiki"],
+      "value": {
+        "enabled": true,
+        "config": {
+          "vaultMode": "bridge",
+          "vault": {
+            "path": "/workspace/memory-wiki",
+            "renderMode": "native"
+          },
+          "bridge": {
+            "enabled": true,
+            "readMemoryArtifacts": true,
+            "indexMemoryRoot": true,
+            "indexDailyNotes": true,
+            "indexDreamReports": true
+          },
+          "ingest": { "autoCompile": true },
+          "search": { "corpus": "all" },
+          "context": { "includeCompiledDigestPrompt": true }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "file": "openclaw.json",
+      "path": ["tools", "web", "search"],
+      "value": {
+        "provider": "duckduckgo"
+      }
+    }
+  ]
+}
+`;
+}
+
+// ============================================================
+// ZIP GENERATION
+// ============================================================
+async function buildZip() {
+  const btn = document.getElementById('buildBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Building…';
+
+  try {
+    const user_name      = document.getElementById('user_name').value.trim() || 'User';
+    const city           = document.getElementById('user_city').value.trim() || 'Unknown';
+    const timezone       = document.getElementById('timezone').value;
+    const telegram_token = document.getElementById('telegram_token').value.trim();
+    const llm_provider   = document.getElementById('llm_provider').value;
+    const llm_api_key    = document.getElementById('llm_api_key').value.trim();
+    const selected_model = document.getElementById('model_select').value; // 'free' or 'paid'
+
+    let model_string;
+    if (llm_provider === 'openrouter') {
+      model_string = selected_model === 'paid'
+        ? 'openrouter/deepseek/deepseek-v3.2'
+        : 'openrouter/arcee-ai/trinity-large-preview:free';
+    } else if (llm_provider === 'openai') {
+      model_string = 'openai/gpt-4o-mini';
+    } else {
+      model_string = 'google/gemini-2.0-flash';
+    }
+
+    // Normalise selected_model for renderOpenclawJson logic
+    const is_free_openrouter = llm_provider === 'openrouter' && selected_model === 'free';
+
+    const modules = [...document.querySelectorAll('.module-tile.selected')]
+      .map(el => el.dataset.module);
+
+    const ctx = {
+      user_name,
+      city,
+      timezone,
+      channel: 'telegram',
+      telegram_token,
+      llm_provider,
+      llm_api_key,
+      model_string,
+      selected_model: is_free_openrouter ? 'free' : selected_model,
+      openclaw_gateway_token: crypto.randomUUID(),
+      openclaw_version: '2026.4.15',
+      uuid_python3: crypto.randomUUID(),
+      uuid_bash:    crypto.randomUUID(),
+      uuid_sh:      crypto.randomUUID(),
+      uuid_date:    crypto.randomUUID(),
+      briefing_time: '07:00',
+      briefing_hour: 7,
+      briefing_minute: 0,
+      topics: ['Technology', 'Business', 'World News'],
+      modules,
+    };
+
+    const zip = new JSZip();
+
+    zip.file('.env', renderEnv(ctx));
+    zip.file('.env.example', renderEnvExample(ctx));
+    zip.file('docker-compose.yml', renderDockerCompose(ctx));
+    zip.file('verify-setup.sh', renderVerifySetup(), { unixPermissions: 0o755 });
+    zip.file('redeploy.sh', renderRedeploy(), { unixPermissions: 0o755 });
+    zip.file('DEPLOY.md', renderDeploy(ctx));
+
+    const openclawJson  = renderOpenclawJson(ctx);
+    const execApprovals = renderExecApprovals(ctx);
+    const dockerCompose = renderDockerCompose(ctx);
+    const startSh       = renderStartSh();
+
+    zip.file('.openclaw/openclaw.json', openclawJson);
+    zip.file('.openclaw/exec-approvals.json', execApprovals);
+    zip.file('workspace/SOUL.md', renderSoul(ctx));
+    zip.file('workspace/AGENTS.md', renderAgents(ctx));
+    zip.file('workspace/USER.md', renderUser(ctx));
+    zip.file('workspace/TOOLS.md', renderTools(ctx));
+    zip.file('workspace/start.sh', startSh);
+    zip.file('workspace/skills/briefing/briefing.py', renderBriefingPy(ctx));
+    zip.file('migrate.py', renderMigratePy(), { unixPermissions: 0o755 });
+    zip.file('migrations/2026.4.15.json', renderMigrations2026());
+
+    zip.file('baseline/openclaw.json', openclawJson);
+    zip.file('baseline/exec-approvals.json', execApprovals);
+    zip.file('baseline/docker-compose.yml', dockerCompose);
+    zip.file('baseline/start.sh', startSh);
+
+    const blob = await zip.generateAsync({
+      type: 'blob',
+      compression: 'DEFLATE',
+      platform: 'UNIX',
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `agent-stack-${user_name}.zip`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+    btn.textContent = '✅ Downloaded!';
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.innerHTML = '⚡ Build My Stack';
+    }, 3000);
+
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false;
+    btn.innerHTML = '⚡ Build My Stack';
+    alert('Error generating ZIP: ' + err.message);
+  }
+}
+</script>
+</body>
+</html>
